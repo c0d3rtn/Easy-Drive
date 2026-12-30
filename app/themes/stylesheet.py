@@ -94,7 +94,7 @@ def build_stylesheet(t: ThemeTokens) -> str:
     return f"""
 QMainWindow, QDialog, QMessageBox {{ background: {t.window_background}; }}
 QDialog#NeuDialog {{ background: transparent; }}
-QLabel[role="titlebar"] {{ font-size: 19px; font-weight: 700; color: {t.accent_primary}; }}
+QLabel[role="titlebar"] {{ font-size: 19px; font-weight: 700; color: {t.text_primary if t.is_dark else t.accent_primary}; }}
 QWidget#Page, QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; }}
 QLabel {{ background: transparent; }}
 QLabel[role="title"] {{ font-size: 28px; font-weight: 700; }}
@@ -107,11 +107,11 @@ QLabel[role="stat"] {{ font-size: 22px; font-weight: 600; }}
 QLabel[role="error"] {{ color: {t.error}; }}
 QToolTip {{
     background: {t.surface_raised}; color: {t.text_primary};
-    border: 1px solid {t.border_subtle}; border-radius: 6px; padding: 5px 9px;
+    border: 1px solid {t.border_subtle}; border-radius: 9px; padding: 5px 9px;
 }}
 
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{
-    background: {t.surface_inset}; border: 1px solid {t.border_subtle}; border-radius: 10px;
+    background: {t.surface_inset if t.is_dark else t.surface_raised}; border: 1px solid {t.border_subtle}; border-radius: 12px;
     padding: 8px 12px; color: {t.text_primary};
     selection-background-color: {t.accent_primary}; selection-color: {t.on_accent};
 }}
@@ -122,7 +122,7 @@ QComboBox {{ padding-right: 28px; min-height: 20px; }}
 QComboBox::drop-down {{ border: none; width: 28px; }}
 QComboBox::down-arrow {{ image: url({a["down"]}); width: 16px; height: 16px; }}
 QComboBox QAbstractItemView {{
-    background: {t.surface_raised}; border: 1px solid {t.border_subtle}; border-radius: 8px;
+    background: {t.surface_raised}; border: 1px solid {t.border_subtle}; border-radius: 12px;
     padding: 4px; selection-background-color: {t.surface_inset}; selection-color: {t.text_primary};
     outline: none;
 }}
@@ -131,7 +131,7 @@ QSpinBox::up-arrow {{ image: url({a["up"]}); width: 12px; height: 12px; }}
 QSpinBox::down-arrow {{ image: url({a["down"]}); width: 12px; height: 12px; }}
 
 QMenu {{
-    background: {t.surface_raised}; border: 1px solid {t.border_subtle}; border-radius: 8px;
+    background: {t.surface_raised}; border: 1px solid {t.border_subtle}; border-radius: 12px;
     padding: 4px;
 }}
 QMenu::item {{ padding: 7px 16px; border-radius: 4px; margin: 1px 2px; }}
@@ -148,7 +148,7 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
     background: none; border: none; height: 0; width: 0; }}
 
 QTreeWidget, QTreeView, QTableWidget, QTableView, QListWidget, QListView {{
-    background: {t.surface_raised}; border: 1px solid {t.border_subtle}; border-radius: 14px; padding: 6px;
+    background: {t.surface_raised}; border: 1px solid {t.border_subtle}; border-radius: 18px; padding: 6px;
     alternate-background-color: transparent; gridline-color: transparent;
     selection-background-color: transparent; show-decoration-selected: 0; outline: none;
 }}

@@ -42,7 +42,7 @@ class Toast(NeuSurface):
         on_details: Callable[[], None] | None,
         on_close: Callable[["Toast"], None],
     ) -> None:
-        super().__init__("raised", radius=8, margin=12, padding=10)
+        super().__init__("solid", radius=16, margin=12, padding=10)
         self._on_close = on_close
         lay = QHBoxLayout(self)
         lay.setSpacing(12)

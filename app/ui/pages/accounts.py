@@ -49,7 +49,7 @@ class Avatar(QWidget):
 
 class AccountCard(NeuSurface):
     def __init__(self, page: AccountsPage, account: Account) -> None:
-        super().__init__("raised", radius=16, margin=6, padding=12)
+        super().__init__("raised", radius=18, margin=6, padding=12)
         self.page, self.account = page, account
         lay = QHBoxLayout(self)
         lay.setSpacing(14)

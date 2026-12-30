@@ -147,7 +147,7 @@ class NewTransferPage(Page):
 
     # ------------------------------------------------------------------ build UI
     def _build_source(self) -> None:
-        self.src_card = NeuSurface("raised", radius=16, margin=6, padding=18)
+        self.src_card = NeuSurface("raised", margin=6, padding=18)
         lay = QVBoxLayout(self.src_card)
         lay.setSpacing(12)
         lay.addWidget(make_label("SOURCE", "section"))
@@ -207,7 +207,7 @@ class NewTransferPage(Page):
         self.body.addWidget(self.src_card)
 
     def _build_local_source(self) -> None:
-        self.local_card = NeuSurface("raised", radius=16, margin=6, padding=18)
+        self.local_card = NeuSurface("raised", margin=6, padding=18)
         lay = QVBoxLayout(self.local_card)
         lay.setSpacing(12)
         lay.addWidget(make_label("SOURCE", "section"))
@@ -229,7 +229,7 @@ class NewTransferPage(Page):
         self.body.addWidget(self.local_card)
 
     def _build_destination(self) -> None:
-        self.dest_card = NeuSurface("raised", radius=16, margin=6, padding=18)
+        self.dest_card = NeuSurface("raised", margin=6, padding=18)
         lay = QVBoxLayout(self.dest_card)
         lay.setSpacing(12)
         self.dest_title = make_label("DESTINATION", "section")

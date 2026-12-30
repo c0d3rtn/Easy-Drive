@@ -5,8 +5,8 @@ from __future__ import annotations
 import logging
 from functools import partial
 
-from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, Qt
-from PySide6.QtGui import QCloseEvent, QColor, QCursor, QPainter
+from PySide6.QtCore import QPoint, QPointF, QRect, Qt
+from PySide6.QtGui import QCloseEvent, QCursor
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QMainWindow,
@@ -28,9 +28,10 @@ from app.ui.pages.history import HistoryPage
 from app.ui.pages.home import HomePage
 from app.ui.pages.new_transfer import DownloadPage, TransferPage, UploadPage
 from app.ui.pages.settings import SettingsPage
-from app.ui.widgets.neu import add_shortcut, tokens
+from app.ui.widgets.neu import add_shortcut
 from app.ui.widgets.toast import ToastHost
-from app.ui.windows.frameless import FramelessMixin
+from app.ui.windows.backdrop import CornerMask, WindowRoot
+from app.ui.windows.frameless import FramelessMixin, needs_painted_corners
 from app.ui.windows.reveal import Reveal
 
 logger = logging.getLogger(__name__)
@@ -39,25 +40,15 @@ logger = logging.getLogger(__name__)
 PAGE_ALIASES = {"new": "transfer", "overview": "home", "queue": "home", "accounts": "settings"}
 
 
-class WindowRoot(QWidget):
-    """Paints the window background and a hairline border (hidden while maximised)."""
-
-    def paintEvent(self, _e) -> None:  # type: ignore[no-untyped-def]
-        t = tokens()
-        p = QPainter(self)
-        p.fillRect(self.rect(), QColor(t.window_background))
-        if not self.window().isMaximized():
-            p.setPen(QColor(t.border_subtle))
-            p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5))
-
-
 class MainWindow(FramelessMixin, QMainWindow):
     def __init__(self, ctx: AppContext) -> None:
         super().__init__()
         self.ctx = ctx
         self.setWindowTitle(DISPLAY_NAME)
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
+        painted = needs_painted_corners()
+        if painted:
+            self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setMinimumSize(980, 660)
         self.resize(1200, 780)
         self.theme = ThemeManager.instance()
@@ -96,6 +87,7 @@ class MainWindow(FramelessMixin, QMainWindow):
         self.pages["queue"] = home.queue  # reachable for tests/tools; not a navigation target
 
         self.toasts = ToastHost(self)
+        self._corners = CornerMask(self) if painted else None
         self.sidebar.navigated.connect(self.navigate)
         self.sidebar.expanded_changed.connect(lambda on: ctx.settings.set("sidebar_expanded", on))
         self.titlebar.theme_clicked.connect(self._cycle_theme)
@@ -129,7 +121,15 @@ class MainWindow(FramelessMixin, QMainWindow):
         super().changeEvent(e)
         if e.type().name == "WindowStateChange":
             self.titlebar.set_maximized(self.isMaximized())
+            self._place_corners()
             self._root.update()
+
+    def _place_corners(self) -> None:
+        corners = getattr(self, "_corners", None)
+        if corners is not None:
+            corners.setGeometry(self.rect())
+            corners.setVisible(not self.isMaximized())
+            corners.raise_()
 
     def _toggle_maximize(self) -> None:
         self.showNormal() if self.isMaximized() else self.showMaximized()
@@ -243,6 +243,7 @@ class MainWindow(FramelessMixin, QMainWindow):
 
     def resizeEvent(self, e) -> None:  # type: ignore[no-untyped-def]
         super().resizeEvent(e)
+        self._place_corners()
         if self._overlay is not None:
             self._overlay.setGeometry(self.rect())
 

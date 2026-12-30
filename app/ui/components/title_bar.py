@@ -134,7 +134,11 @@ class CustomTitleBar(QWidget, _Themed):
         self._interactive = (CaptionButton, IconButton)
 
     def paintEvent(self, _e) -> None:  # type: ignore[no-untyped-def]
-        QPainter(self).fillRect(self.rect(), QColor(tokens().header_background))
+        if tokens().is_dark:
+            return  # midnight: the backdrop runs straight through the title bar
+        color = QColor(tokens().header_background)
+        color.setAlphaF(tokens().glass_alpha)  # the ambient light shows through
+        QPainter(self).fillRect(self.rect(), color)
 
     def set_maximized(self, maximized: bool) -> None:
         self.btn_max.set_kind("restore" if maximized else "maximize")

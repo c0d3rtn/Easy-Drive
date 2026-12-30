@@ -47,6 +47,11 @@ def is_native_windows() -> bool:
     return sys.platform == "win32" and QGuiApplication.platformName() == "windows"
 
 
+def needs_painted_corners() -> bool:
+    """Windows 11 rounds windows natively; older Windows needs a translucent window that we clip."""
+    return is_native_windows() and sys.getwindowsversion().build < 22000  # type: ignore[attr-defined]
+
+
 class FramelessMixin:
     """Mix into a QMainWindow that has a ``titlebar`` attribute exposing ``is_caption_at`` and height."""
 
@@ -71,7 +76,8 @@ class FramelessMixin:
             )
             user32.SetWindowPos(hwnd, None, 0, 0, 0, 0, SWP_FLAGS)
             dwm = ctypes.windll.dwmapi  # type: ignore[attr-defined]
-            dwm.DwmExtendFrameIntoClientArea(hwnd, ctypes.byref(_Margins(1, 1, 1, 1)))  # drop shadow
+            if not needs_painted_corners():  # the DWM frame would fill the clipped corners
+                dwm.DwmExtendFrameIntoClientArea(hwnd, ctypes.byref(_Margins(1, 1, 1, 1)))  # drop shadow
             round_corners = ctypes.c_int(2)  # DWMWCP_ROUND (Windows 11; ignored elsewhere)
             dwm.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(round_corners), 4)
             self._native_ready = True

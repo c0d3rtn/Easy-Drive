@@ -36,6 +36,11 @@ class ThemeTokens:
     sidebar_muted: str
     sidebar_active: str
     sidebar_active_text: str
+    accent_end: str  # far end of accent gradients
+    cyan: str
+    lavender: str
+    glass_alpha: float  # opacity of cards over the ambient background
+    ambient_alpha: float  # strength of the coloured light behind the content
 
     def color(self, token: str, alpha: float = 1.0) -> QColor:
         c = QColor(getattr(self, token))
@@ -46,9 +51,10 @@ class ThemeTokens:
 
 # Spacing scale (4px base)
 SP_1, SP_2, SP_3, SP_4, SP_5, SP_6, SP_8 = 4, 8, 12, 16, 20, 24, 32
-# Radii (Windows 11: 4 px small controls, 8 px cards/dialogs)
-RADIUS_CONTROL, RADIUS_SURFACE, RADIUS_PILL = 10, 16, 999
-RADIUS_SIDEBAR = 34  # the large rounded corner of the blue navigation panel
+# Radii: soft, consistent geometry
+RADIUS_CONTROL, RADIUS_SURFACE, RADIUS_PILL = 12, 20, 999
+RADIUS_WINDOW, RADIUS_DIALOG = 20, 22
+RADIUS_SIDEBAR = 28  # the large rounded corner of the blue navigation panel
 # Elevation: px of soft ambient shadow painted around cards and menus
 ELEVATION_CARD, ELEVATION_FLYOUT = 6, 12
 # Animation durations (ms): fast = hover/press, base = selection/pages, slow = dialogs/themes

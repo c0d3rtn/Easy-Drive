@@ -14,13 +14,14 @@ from PySide6.QtCore import (
     Qt,
     Signal,
 )
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
+from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QAbstractButton, QHBoxLayout, QVBoxLayout, QWidget
 
 from app.themes.tokens import (
     DUR_BASE,
     DUR_FAST,
     DUR_PAGE,
+    RADIUS_CONTROL,
     RADIUS_SIDEBAR,
     SIDEBAR_COLLAPSED,
     SIDEBAR_EXPANDED,
@@ -125,7 +126,7 @@ class NavigationItem(QAbstractButton, _Themed):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         body = self.body()
-        rad = body.height() / 2 - 6
+        rad = RADIUS_CONTROL + 4
         if self._hover > 0.01 and not self.isChecked():
             c = QColor(t.sidebar_text)
             c.setAlphaF(0.14 * self._hover)
@@ -197,7 +198,7 @@ class _Tagline(QWidget, _Themed):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         halo = QColor(t.sidebar_text)
-        halo.setAlphaF(0.12)
+        halo.setAlphaF(0.24 if t.is_dark else 0.12)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(halo)
         p.drawEllipse(QRectF(28, 4, 58, 58))
@@ -259,26 +260,57 @@ class FluentSidebar(QWidget, _Themed):
         t = tokens()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.fillRect(self.rect(), QColor(t.window_background))
         r = QRectF(self.rect())
         rad = float(RADIUS_SIDEBAR)
         path = QPainterPath()
-        path.moveTo(r.left(), r.top())
-        path.lineTo(r.right() - rad, r.top())
-        path.arcTo(QRectF(r.right() - 2 * rad, r.top(), 2 * rad, 2 * rad), 90, -90)
-        path.lineTo(r.right(), r.bottom())
-        path.lineTo(r.left(), r.bottom())
-        path.closeSubpath()
+        if t.is_dark:  # a floating card, rounded on every side
+            r = r.adjusted(6, 0, -4, -8)
+            path.addRoundedRect(r, rad, rad)
+        else:
+            path.moveTo(r.left(), r.top())
+            path.lineTo(r.right() - rad, r.top())
+            path.arcTo(QRectF(r.right() - 2 * rad, r.top(), 2 * rad, 2 * rad), 90, -90)
+            path.lineTo(r.right(), r.bottom())
+            path.lineTo(r.left(), r.bottom())
+            path.closeSubpath()
         grad = QLinearGradient(r.topLeft(), r.bottomLeft())
         grad.setColorAt(0.0, QColor(t.sidebar_start))
         grad.setColorAt(1.0, QColor(t.sidebar_end))
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(grad)
         p.drawPath(path)
+        if t.is_dark:
+            self._paint_waves(p, path, r)
         if self._selected is not None:
             pill = self._pill_rect()
-            p.setBrush(QColor(t.sidebar_active))
-            p.drawRoundedRect(pill, pill.height() / 2 - 6, pill.height() / 2 - 6)
+            fill, edge = QColor(t.sidebar_text), QColor(t.sidebar_text)
+            fill.setAlphaF(0.22)
+            edge.setAlphaF(0.45)
+            p.setPen(QPen(edge, 1))
+            p.setBrush(fill)
+            p.drawRoundedRect(pill.adjusted(0.5, 0.5, -0.5, -0.5), RADIUS_CONTROL + 4, RADIUS_CONTROL + 4)
+
+    def _paint_waves(self, p: QPainter, card: QPainterPath, r: QRectF) -> None:
+        """Two soft swells of light across the lower part of the dark sidebar."""
+        p.save()
+        p.setClipPath(card)
+        t = tokens()
+        light = QColor(t.sidebar_text)
+        light.setAlphaF(0.07)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(light)
+        w, bottom = r.width(), r.bottom()
+        for height, lean in ((300.0, 90.0), (210.0, -50.0)):
+            wave = QPainterPath()
+            wave.moveTo(r.left(), bottom - height + lean)
+            wave.cubicTo(
+                r.left() + w * 0.35, bottom - height - 40, r.left() + w * 0.6, bottom - height + 80, r.right(), bottom - height - lean / 2
+            )
+            wave.lineTo(r.right(), bottom)
+            wave.lineTo(r.left(), bottom)
+            wave.closeSubpath()
+            p.drawPath(wave)
+        p.restore()
 
     def _pill_rect(self) -> QRectF:
         """The selection pill in sidebar coordinates, between two items while it slides."""

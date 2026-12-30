@@ -62,7 +62,7 @@ class HomePage(Page):
         self._folder_id = "root"
         self._folder_label = "My Drive"
 
-        card = NeuSurface("raised", radius=16, margin=6, padding=18)
+        card = NeuSurface("hero", margin=6, padding=18)
         lay = QVBoxLayout(card)
         lay.setSpacing(12)
         head = QHBoxLayout()
@@ -123,7 +123,7 @@ class HomePage(Page):
 
         self.recent_title = make_label("Recent activity", "subtitle")
         self.body.addWidget(self.recent_title)
-        self.recent_card = NeuSurface("raised", radius=16, margin=6, padding=10)
+        self.recent_card = NeuSurface("raised", margin=6, padding=10)
         self.activity = QVBoxLayout(self.recent_card)
         self.activity.setSpacing(0)
         self.body.addWidget(self.recent_card)

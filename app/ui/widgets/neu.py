@@ -15,7 +15,17 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
 )
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QKeySequence, QPainter, QPainterPath, QPen, QShortcut
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontMetrics,
+    QKeySequence,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QShortcut,
+)
 from PySide6.QtWidgets import (
     QAbstractButton,
     QFrame,
@@ -63,7 +73,7 @@ class _Themed:
 
 # ---------------------------------------------------------------------------------- surface
 class NeuSurface(QFrame, _Themed):
-    """Raised card or inset well. Children lay out inside ``padding``."""
+    """Glass card or inset well. kind: raised | hero (tinted) | solid (opaque) | inset."""
 
     def __init__(
         self,
@@ -90,7 +100,16 @@ class NeuSurface(QFrame, _Themed):
         if self.kind == "inset":
             pm = inset_pixmap(self.width(), self.height(), self.radius, self.margin, t, dpr)
         else:
-            pm = raised_pixmap(self.width(), self.height(), self.radius, self.margin, t, dpr)
+            pm = raised_pixmap(
+                self.width(),
+                self.height(),
+                self.radius,
+                self.margin,
+                t,
+                dpr,
+                glass=self.kind != "solid",
+                tint=(t.accent_secondary, t.accent_secondary if t.is_dark else t.lavender) if self.kind == "hero" else None,
+            )
         p.drawPixmap(0, 0, pm)
 
 
@@ -215,6 +234,14 @@ class NeuButton(QAbstractButton, _Themed):
                 p.setBrush(c)
                 p.drawRoundedRect(body, radius, radius)
             icon_color = t.text_secondary if enabled else t.text_disabled
+        elif not enabled and v == "primary" and t.is_dark:
+            p.setOpacity(0.55)  # still reads as the blue action, just not ready yet
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(accent_gradient(body, t))
+            p.drawRoundedRect(body, radius, radius)
+            p.setOpacity(1.0)
+            text_color = QColor(t.text_secondary)
+            icon_color = t.text_secondary
         elif not enabled:
             p.drawPixmap(0, 0, inset_pixmap(w, h, radius, SHADOW, t, dpr, depth=3))
             text_color = QColor(t.text_disabled)
@@ -273,6 +300,13 @@ class NeuButton(QAbstractButton, _Themed):
 
 
 # ---------------------------------------------------------------------------------- progress
+def _progress_gradient(rect: QRectF, t):  # type: ignore[no-untyped-def]
+    g = QLinearGradient(rect.topLeft(), rect.topRight())
+    g.setColorAt(0.0, QColor(t.accent_primary))
+    g.setColorAt(1.0, QColor(t.cyan))
+    return g
+
+
 class NeuProgressBar(QWidget, _Themed):
     """Inset track with an accent fill. ``state``: normal | success | error | warning | paused"""
 
@@ -379,7 +413,7 @@ class NeuProgressBar(QWidget, _Themed):
         if self._display > 0.001:
             w = max(r.height(), r.width() * self._display)
             fr = QRectF(r.left(), r.top(), w, r.height())
-            p.setBrush(accent_gradient(fr, t, 0.6) if self._state == "normal" else fill)
+            p.setBrush(_progress_gradient(fr, t) if self._state == "normal" else fill)
             p.drawRoundedRect(fr, rad, rad)
 
 
@@ -599,7 +633,7 @@ class StatusPill(QWidget, _Themed):
         p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
         p.setBrush(tint)
         p.drawEllipse(QRectF(r.left() + 11, r.center().y() - 3.5, 7, 7))
-        p.setPen(QColor(t.text_primary))
+        p.setPen(tint.lighter(112) if t.is_dark else QColor(t.text_primary))
         p.drawText(
             QRectF(r.left() + 24, r.top(), r.width() - 24, r.height()),
             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
@@ -663,9 +697,16 @@ class IconBadge(QWidget, _Themed):
         t, dpr = tokens(), self.devicePixelRatioF()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.drawPixmap(0, 0, inset_pixmap(self.width(), self.height(), self._size / 2, 8, t, dpr, depth=5))
-        isz = int(self._size * 0.42)
-        color = t.focus_ring if self._accent else t.text_secondary
+        solid = self._accent and t.is_dark  # midnight: the accent badge is a blue chip
+        if solid:
+            box = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(accent_gradient(box, t))
+            p.drawRoundedRect(box, 13, 13)
+        else:
+            p.drawPixmap(0, 0, inset_pixmap(self.width(), self.height(), self._size / 2, 8, t, dpr, depth=5))
+        isz = int(self._size * (0.72 if solid else 0.42))
+        color = t.on_accent if solid else t.focus_ring if self._accent else t.text_secondary
         p.drawPixmap(
             (self.width() - isz) // 2, (self.height() - isz) // 2, icon_pixmap(self._icon, isz, color, dpr)
         )

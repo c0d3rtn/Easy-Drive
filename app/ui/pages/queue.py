@@ -38,7 +38,7 @@ class QueuePage(Page):
         self.header_actions.addWidget(self.retry_all)
         self.header_actions.addWidget(self.clear)
 
-        self.overall = NeuSurface("inset", radius=8, margin=2, padding=12)
+        self.overall = NeuSurface("inset", radius=14, margin=2, padding=12)
         ol = QVBoxLayout(self.overall)
         ol.setSpacing(6)
         self.overall_label = make_label("Nothing running", "secondary")

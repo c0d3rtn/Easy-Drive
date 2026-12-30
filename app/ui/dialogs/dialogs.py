@@ -29,7 +29,7 @@ from app.database.models import ITEM_FAILED, PENDING, Job
 from app.database.repository import Repository
 from app.services.workers import run_async
 from app.themes.theme_manager import ThemeManager
-from app.themes.tokens import DUR_BASE, DUR_FAST, ELEVATION_FLYOUT
+from app.themes.tokens import DUR_BASE, DUR_FAST, ELEVATION_FLYOUT, RADIUS_DIALOG
 from app.ui.branding import brand
 from app.ui.components.buttons import IconButton
 from app.ui.icons import icon
@@ -83,7 +83,9 @@ class NeuDialog(QDialog):
         t, dpr = ThemeManager.instance().tokens, self.devicePixelRatioF()
         p = QPainter(self)
         p.drawPixmap(
-            0, 0, raised_pixmap(self.width(), self.height(), 10, ELEVATION_FLYOUT, t, dpr, strength=2.2)
+            0, 0, raised_pixmap(
+                self.width(), self.height(), RADIUS_DIALOG, ELEVATION_FLYOUT, t, dpr, strength=2.2, glass=False
+            )
         )
 
     def mousePressEvent(self, e) -> None:  # type: ignore[no-untyped-def]

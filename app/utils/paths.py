@@ -10,7 +10,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 APP_NAME = "DriveFlow"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 
 
 def install_dir() -> Path:
