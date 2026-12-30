@@ -1,0 +1,36 @@
+[project]
+name = "driveflow"
+version = "1.0.0"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["build", ".claude", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM"]
+ignore = [
+    "S101",   # assert is used for type narrowing
+    "S110", "S112",
+    "B008",
+    "SIM105", "SIM117",
+    "E501",
+    "UP037",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B", "E731", "F403", "F405"]
+"scripts/*" = ["S", "E402"]
+"main.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true
+exclude = ["build", ".claude", "tests", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

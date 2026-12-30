@@ -1,0 +1,33 @@
+# --- secrets and personal data (never commit) ---
+.env
+.env.*
+!.env.example
+client_secret*.json
+token*.json
+rclone*.conf
+*.pem
+*.key
+*.pfx
+data/
+*.db
+*.db-wal
+*.db-shm
+logs/
+*.log
+
+# --- local tools ---
+.claude/
+.venv/
+venv/
+
+# --- build output and caches ---
+build/
+dist/
+dist_new/
+*.spec.bak
+assets/rclone/rclone.exe
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/

@@ -1,0 +1,47 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Lint and types
+        run: |
+          ruff check .
+          mypy app
+      - name: Tests (offscreen Qt)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
+      - name: Security scan
+        run: bandit -q -r app -ll
+      - name: Bundle rclone
+        run: python scripts/fetch_rclone.py
+      - name: Build
+        run: pyinstaller driveflow.spec --noconfirm --clean
+      - name: Verify the bundle starts
+        shell: pwsh
+        run: |
+          $env:DRIVEFLOW_DATA_DIR = "$env:RUNNER_TEMP\df"
+          $p = Start-Process dist\EasyDrive.exe -PassThru
+          Start-Sleep 8
+          if ($p.HasExited) { throw "EasyDrive exited early with code $($p.ExitCode)" }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EasyDrive-windows
+          path: dist/EasyDrive.exe
